@@ -1,0 +1,68 @@
+﻿@page "/"
+
+<div class="container mt-5 text-center">
+    <div class="card shadow-sm mx-auto" style="max-width: 400px; border-radius: 15px;">
+        <div class="card-body">
+            
+            @* Look up the Key (Name) based on the Current Stream URL *@
+            <div class="d-flex align-items-center justify-content-center mb-3">
+                <img src="@GetLogo(_currentStationName)" alt="Logo" style="height: 40px; margin-right: 12px;" />
+                <h3 class="m-0">@_currentStationName</h3>
+            </div>
+            
+            <select class="form-select mb-4" @onchange="ChangeRadio">
+                @foreach (var station in Stations)
+                {
+                    <option value="@station.Key" selected="@(station.Key == _currentStationName)">
+                        @station.Key
+                    </option>
+                }
+            </select>
+
+            <audio controls autoplay src="@_currentStream" class="w-100">
+                Your browser does not support the audio element.
+            </audio>
+
+            <p class="mt-3 small text-secondary">Playing: @_currentStationName</p>
+        </div>
+    </div>
+</div>
+
+@code {
+    private const string Baseurl = "http://icecast.vrtcdn.be/";
+    
+    // Track the name instead of the URL to make lookups and title display easier
+    private string _currentStationName = "Radio 1";
+    private string _currentStream => Stations[_currentStationName];
+
+    private static readonly Dictionary<string, string> Stations = new()
+    {
+        { "Radio 1", $"{Baseurl}radio1-high.mp3" },
+        { "Radio Bene", $"{Baseurl}radiobene-high.mp3" },
+        { "Radio 2", $"{Baseurl}ra2ant-high.mp3" },
+        { "Klara", $"{Baseurl}klara-high.mp3" },
+        { "De Tijdloze", $"{Baseurl}stubru_tijdloze-high.mp3" },
+        { "Studio Brussel", $"{Baseurl}stubru-high.mp3" },
+        { "MNM", $"{Baseurl}mnm-high.mp3" },
+        { "MNM Hits", $"{Baseurl}mnm_hits-high.mp3" },
+        { "Ketnet", $"{Baseurl}ketnetradio-high.mp3" },
+        { "VRT NWS", $"{Baseurl}vrtnws-high.mp3" }
+    };
+
+    private void ChangeRadio(ChangeEventArgs e)
+    {
+        _currentStationName = e.Value?.ToString() ?? "Radio 1";
+    }
+
+    // Simple logic to return a logo URL based on the station name
+    private string GetLogo(string name)
+    {
+        return name switch
+        {
+            "Klara" => "/images/VRT_Klara.svg",
+            "Radio 1" => "/images/VRT_Radio1.png",
+            "Radio 2" => "/images/VRT_Radio2.png",
+            _ => "/images/default-logo.svg"
+        };
+    }
+}
